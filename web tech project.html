@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EdTech Quiz — Clean (No Certificate)</title>
+<style>
+:root{
+  --bg:#eef4fb;--card:#fff;--primary:#0ea5a3;--accent:#3b82f6;
+  --success:#10b981;--danger:#ef4444;--muted:#64748b;
+}
+*{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(180deg,#e9f7ff 0%,var(--bg)100%);padding:18px;
+}
+.app{
+  width:100%;max-width:1024px;background:linear-gradient(180deg,rgba(255,255,255,0.95),var(--card));
+  border-radius:14px;box-shadow:0 14px 36px rgba(8,15,30,0.08);overflow:hidden;display:grid;
+  grid-template-columns:340px 1fr;min-height:640px;
+}
+
+/* LEFT PANE */
+.left{padding:26px;background:linear-gradient(180deg,#ffffffcc,#fff);border-right:1px solid rgba(10,20,30,0.04)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+h1{font-size:18px;margin:0;color:#04202e}
+.lead{color:var(--muted);font-size:13px;margin-top:6px}
+
+/* topics */
+.topics{margin-top:16px}
+.topic{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg,#fbfdff,#fff);border:1px solid rgba(8,15,30,0.03);cursor:pointer;transition:transform .15s}
+.topic:hover{transform:translateY(-4px)}
+.topic .leftmeta{display:flex;gap:10px;align-items:center}
+.dot{width:10px;height:10px;border-radius:99px;background:var(--accent)}
+.title{font-weight:700}
+.small{font-size:13px;color:var(--muted)}
+
+/* controls */
+.controls{margin-top:16px;display:flex;gap:8px}
+.btn{padding:10px 12px;border-radius:10px;border:none;background:var(--accent);color:white;cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(14,165,163,0.12)}
+.input{width:100%;padding:10px;border-radius:10px;border:1px solid #e6eef6;margin-top:10px}
+
+/* history */
+.history{margin-top:18px;padding-top:12px;border-top:1px dashed rgba(8,15,30,0.03)}
+.history-list{margin-top:10px;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(180deg,#fbfdff,#fff);border:1px solid rgba(8,15,30,0.03)}
+
+/* RIGHT PANE */
+.right{padding:26px;position:relative}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.meta .leftmeta{display:flex;gap:12px;align-items:center}
+.badge{padding:8px 12px;border-radius:10px;background:rgba(0,0,0,0.03)}
+.topic-name{font-weight:800}
+.timers{display:flex;gap:8px;align-items:center}
+.timer-box{padding:8px 10px;border-radius:8px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(8,15,30,0.03);font-weight:700}
+
+.card{margin-top:12px;padding:22px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(8,15,30,0.03)}
+.question{font-size:20px;color:#04202e;margin-bottom:16px;min-height:52px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option-btn{padding:12px;border-radius:10px;border:1px solid rgba(8,15,30,0.05);background:#fbfdff;cursor:pointer;font-weight:700;text-align:left;transition:transform .12s}
+.option-btn:hover{transform:translateY(-4px)}
+.option-btn.correct{border-color:var(--success);background:linear-gradient(180deg,#f0fff4,#eafaf1)}
+.option-btn.wrong{border-color:var(--danger);background:linear-gradient(180deg,#fff2f2,#fff0f0)}
+
+.controls-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px}
+.progress-wrap{flex:1;margin-right:12px}
+.progress{height:12px;background:#f1f5f9;border-radius:12px;overflow:hidden;border:1px solid rgba(8,15,30,0.02)}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--primary));width:0%;transition:width .35s}
+
+.meta-stats{display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:700}
+.next-btn{padding:10px 14px;background:var(--accent);color:white;border-radius:10px;border:none;cursor:pointer;font-weight:800}
+.next-btn.disabled{opacity:0.5;cursor:not-allowed}
+
+/* bottom actions */
+.actions{display:flex;gap:10px;margin-top:14px;align-items:center}
+.btn.small{padding:8px 10px;font-size:14px}
+
+/* responsive */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .left{order:2}
+  .right{order:1}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <div class="left">
+    <div class="brand">
+      <div class="logo">ED</div>
+      <div>
+        <h1>EdTech Quiz</h1>
+        <p class="lead">Web quizzes — practice (certificate removed)</p>
+      </div>
+    </div>
+
+    <label class="small">Your name (optional)</label>
+    <input id="userName" class="input" placeholder="Type your name here (optional)" />
+
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <label class="small" style="flex:1">Per-question seconds</label>
+      <input id="perQTime" type="number" min="5" max="120" value="20" style="width:88px;padding:8px;border-radius:8px;border:1px solid #e6eef6" />
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+      <label class="small" style="flex:1">Full quiz minutes (0=off)</label>
+      <input id="fullTime" type="number" min="0" max="60" value="5" style="width:88px;padding:8px;border-radius:8px;border:1px solid #e6eef6" />
+    </div>
+
+    <div class="topics" id="topicsList"></div>
+
+    <div class="controls">
+      <button class="btn" id="btnStart">Start</button>
+      <button class="btn ghost" id="btnClear">Clear History</button>
+    </div>
+
+    <div class="history">
+      <h3 class="small" style="margin-top:12px">Past Attempts</h3>
+      <div class="history-list" id="historyList"><div class="small" style="color:var(--muted)">No attempts yet</div></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="meta">
+      <div class="leftmeta">
+        <div class="badge"><div id="currentTopic" class="topic-name">Pick a topic</div></div>
+        <div class="timers">
+          <div class="timer-box" id="fullTimer">Full: --:--</div>
+          <div class="timer-box" id="perTimer">Q: --s</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="small">Score</div>
+        <div style="font-weight:900;font-size:20px" id="liveScore">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="questionText" class="question">Choose a topic on the left and click Start to begin the quiz.</div>
+      <div id="optionsGrid" class="options-grid"></div>
+
+      <div class="controls-bottom">
+        <div class="progress-wrap">
+          <div class="small" id="progressText">Question 0 / 0</div>
+          <div class="progress"><i id="progressBar"></i></div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <div id="metaStats" class="meta-stats small">Time left</div>
+          <button id="btnNext" class="next-btn disabled">Next</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <!-- Certificate removed; keep save & restart -->
+        <button id="btnSave" class="btn ghost small" disabled>Save Result</button>
+        <button id="btnRestart" class="btn ghost small" disabled>Restart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================
+   QUIZ BANK (4 topics)
+   ========================= */
+const QUIZ_BANK = {
+  "HTML": [
+    {q:"Which element is used for the largest heading in HTML?", opts:["<h6>","<header>","<h1>","<h3>"], a:2},
+    {q:"Which attribute specifies alternate text for an image?", opts:["alt","title","src","href"], a:0},
+    {q:"How do you create a hyperlink in HTML?", opts:["<a href='...'>","<link>","<href>","<nav>"], a:0},
+    {q:"Which tag makes a numbered list?", opts:["<ol>","<ul>","<li>","<nl>"], a:0},
+    {q:"Which attribute is used for inline CSS?", opts:["style","class","css","inline"], a:0},
+    {q:"What does HTML stand for?", opts:["Hyper Text Markup Language","HighText Machine Lang","Hyperlinks Text Markup","Home Tool Markup"], a:0},
+    {q:"Which tag embeds an image?", opts:["<img>","<src>","<image>","<pic>"], a:0},
+    {q:"Where should the <title> tag be placed?", opts:["Inside <head>","Inside <body>","Bottom of page","Before <!DOCTYPE>"], a:0},
+    {q:"How do you create a comment in HTML?", opts:["<!-- comment -->","// comment","/* comment */","' comment"], a:0},
+    {q:"Which tag defines table rows?", opts:["<tr>","<td>","<th>","<table>"], a:0}
+  ],
+  "CSS": [
+    {q:"Which property changes text color?", opts:["color","font-color","text-color","fg"], a:0},
+    {q:"How do you select an element with id 'box'?", opts:["#box",".box","box","*box"], a:0},
+    {q:"Which property controls space between lines?", opts:["line-height","letter-spacing","text-spacing","word-spacing"], a:0},
+    {q:"Which unit is relative to root font-size?", opts:["rem","px","em","vh"], a:0},
+    {q:"How to make a flex container?", opts:["display:flex","layout:flex","flexbox:true","display:block"], a:0},
+    {q:"Which property adds rounded corners?", opts:["border-radius","corner-radius","round","radius"], a:0},
+    {q:"How to apply shadow to a box?", opts:["box-shadow","text-shadow","shadow","glow"], a:0},
+    {q:"Which property changes font family?", opts:["font-family","font-style","typeface","font-name"], a:0},
+    {q:"Which selector matches all <p> inside <div>?", opts:["div p","div>p","p div",".div p"], a:0},
+    {q:"How to make a grid container?", opts:["display:grid","grid:true","layout:grid","grid-container"], a:0}
+  ],
+  "JavaScript": [
+    {q:"Which company originally created JavaScript?", opts:["Netscape","Microsoft","Google","Apple"], a:0},
+    {q:"How do you declare a variable in modern JS?", opts:["let x = 5;","var x = 5;","int x = 5;","declare x = 5;"], a:0},
+    {q:"Which method logs to the console?", opts:["console.log()","print()","log()","debug()"], a:0},
+    {q:"Which data type is NOT primitive?", opts:["Object","String","Number","Boolean"], a:0},
+    {q:"How do you write a function?", opts:["function f(){ }","def f():","func f(){}","fun f(){}"], a:0},
+    {q:"Which operator is used for strict equality?", opts:["===","==","=","!=="], a:0},
+    {q:"How to add click handler in JS?", opts:["el.addEventListener('click', fn)","el.onclick = fn()","addClick(el,fn)","el.on('click',fn)"], a:0},
+    {q:"What does JSON stand for?", opts:["JavaScript Object Notation","Java Source Open Network","Java Standard Object Notation","None"], a:0},
+    {q:"Which converts '5' to number 5?", opts:["Number('5')","parseInt('5')","+'5'","All of them"], a:3},
+    {q:"What is the result of typeof [] ?", opts:["object","array","list","undefined"], a:0}
+  ],
+  "Mixed Web Quiz": [
+    {q:"Which protocol is used to load web pages?", opts:["HTTP","FTP","SMTP","SSH"], a:0},
+    {q:"Which tag includes CSS in HTML?", opts:["<style>","<css>","<link>","<script>"], a:0},
+    {q:"Which property makes text bold in CSS?", opts:["font-weight","text-weight","font-style","font-bold"], a:0},
+    {q:"Which method selects element by id in JS?", opts:["document.getElementById","document.querySelectorAll","#get","getById"], a:0},
+    {q:"Which attribute holds the image URL in <img>?", opts:["src","href","link","url"], a:0},
+    {q:"Which is valid HTML5 element?", opts:["<section>","<frame>","<center>","<font>"], a:0},
+    {q:"Which CSS property positions absolutely?", opts:["position:absolute","float:abs","display:absolute","position:fixed"], a:0},
+    {q:"Which JS feature allows async operations?", opts:["Promises","Loops","Functions","Variables"], a:0},
+    {q:"Which meta tag helps responsive design?", opts:["viewport","charset","http-equiv","refresh"], a:0},
+    {q:"Which selector styles element with both classes?", opts:[".class1.class2",".class1, .class2","#class1.class2","* .class1 .class2"], a:0}
+  ]
+};
+
+/* =========================
+   State
+   ========================= */
+let state = {
+  topic:null, questions:[], index:0, score:0,
+  perTime:20, fullTime:0, perRemaining:0, fullRemaining:0,
+  perHandle:null, fullHandle:null, answered:false, history:[]
+};
+
+/* =========================
+   DOM refs
+   ========================= */
+const topicsList = document.getElementById('topicsList');
+const btnStart = document.getElementById('btnStart');
+const btnClear = document.getElementById('btnClear');
+const userName = document.getElementById('userName');
+const perQTimeInput = document.getElementById('perQTime');
+const fullTimeInput = document.getElementById('fullTime');
+
+const currentTopic = document.getElementById('currentTopic');
+const fullTimer = document.getElementById('fullTimer');
+const perTimer = document.getElementById('perTimer');
+const liveScore = document.getElementById('liveScore');
+const questionText = document.getElementById('questionText');
+const optionsGrid = document.getElementById('optionsGrid');
+const progressText = document.getElementById('progressText');
+const progressBar = document.getElementById('progressBar');
+const btnNext = document.getElementById('btnNext');
+const metaStats = document.getElementById('metaStats');
+const btnSave = document.getElementById('btnSave');
+const btnRestart = document.getElementById('btnRestart');
+const historyList = document.getElementById('historyList');
+
+/* =========================
+   WebAudio simple sounds
+   ========================= */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, dur=0.08, type='sine'){
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.01);
+  o.start(audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  o.stop(audioCtx.currentTime + dur + 0.02);
+}
+function sound(name){
+  if(audioCtx.state === 'suspended') try{ audioCtx.resume(); }catch(e){}
+  if(name==='click') playTone(1200,0.04);
+  else if(name==='correct') playTone(880,0.14);
+  else if(name==='wrong') playTone(240,0.18);
+  else if(name==='timerend') playTone(320,0.32,'square');
+}
+
+/* unlock audio on first gesture */
+document.addEventListener('click', function _unlock(){
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  document.removeEventListener('click', _unlock);
+});
+
+/* =========================
+   Render topics
+   ========================= */
+function renderTopics(){
+  topicsList.innerHTML='';
+  Object.keys(QUIZ_BANK).forEach(key=>{
+    const d = document.createElement('div'); d.className='topic';
+    d.innerHTML = `<div class="leftmeta"><div class="dot"></div><div><div class="title">${key}</div><div class="small">${QUIZ_BANK[key].length} questions</div></div></div><div>&rsaquo;</div>`;
+    d.onclick = ()=>selectTopic(key);
+    topicsList.appendChild(d);
+  });
+}
+renderTopics();
+
+/* =========================
+   History (localStorage)
+   ========================= */
+function loadHistory(){
+  const raw = localStorage.getItem('edtech_history');
+  state.history = raw ? JSON.parse(raw) : [];
+  renderHistory();
+}
+function saveHistory(){
+  localStorage.setItem('edtech_history', JSON.stringify(state.history));
+}
+function renderHistory(){
+  historyList.innerHTML='';
+  if(state.history.length===0) {
+    historyList.innerHTML = `<div class="small" style="color:var(--muted)">No attempts yet</div>`;
+    return;
+  }
+  state.history.slice().reverse().forEach(h=>{
+    const it = document.createElement('div'); it.className='history-item';
+    it.innerHTML = `<div style="display:flex;flex-direction:column"><strong>${h.topic}</strong><small style="color:var(--muted)">${h.date}</small></div><div style="text-align:right"><div style="font-weight:900">${h.score}/${h.total}</div><small style="color:var(--muted)">${h.duration}</small></div>`;
+    historyList.appendChild(it);
+  });
+}
+loadHistory();
+
+/* =========================
+   Topic selection
+   ========================= */
+function selectTopic(topic){
+  state.topic = topic;
+  currentTopic.textContent = topic;
+  // highlight
+  document.querySelectorAll('.topic').forEach(n=>{
+    n.style.borderColor = n.textContent.includes(topic) ? 'rgba(14,165,163,0.16)' : 'transparent';
+  });
+}
+
+/* =========================
+   Start quiz
+   ========================= */
+btnStart.addEventListener('click', ()=>{
+  if(!state.topic){ alert('Please pick a topic first'); sound('wrong'); return; }
+  // set timers
+  state.perTime = Math.max(5, Number(perQTimeInput.value) || 20);
+  state.fullTime = Math.max(0, Number(fullTimeInput.value) || 0);
+  // prepare questions (shuffle)
+  state.questions = JSON.parse(JSON.stringify(QUIZ_BANK[state.topic]));
+  shuffle(state.questions);
+  state.index = 0; state.score = 0; state.answered=false;
+  liveScore.textContent = state.score;
+  updateProgress();
+  showQuestion();
+  // start timers
+  if(state.fullTime > 0){
+    state.fullRemaining = state.fullTime*60;
+    startFullTimer();
+  } else fullTimer.textContent = 'Full: --:--';
+  startPerTimer();
+  // enable buttons
+  btnRestart.disabled = false; btnSave.disabled = true;
+  sound('click');
+});
+
+/* clear history */
+btnClear.addEventListener('click', ()=>{
+  if(!confirm('Clear saved attempts?')) return;
+  localStorage.removeItem('edtech_history');
+  state.history = [];
+  renderHistory();
+  sound('click');
+});
+
+/* =========================
+   Utilities
+   ========================= */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];
+  }
+}
+function fmtTime(s){const m=Math.floor(s/60).toString().padStart(2,'0');const sec=(s%60).toString().padStart(2,'0');return `${m}:${sec}`;}
+
+/* =========================
+   Show question
+   ========================= */
+function showQuestion(){
+  const q = state.questions[state.index];
+  questionText.textContent = q.q;
+  optionsGrid.innerHTML = '';
+  state.answered = false;
+  btnNext.classList.add('disabled'); btnNext.disabled = true;
+  q.opts.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className = 'option-btn';
+    b.textContent = opt;
+    b.onclick = ()=>answer(i,b);
+    optionsGrid.appendChild(b);
+  });
+  updateProgress();
+  state.perRemaining = state.perTime;
+  updatePerUI();
+}
+
+/* =========================
+   Timers: per-question & full
+   ========================= */
+function startPerTimer(){
+  clearInterval(state.perHandle);
+  state.perRemaining = state.perTime;
+  state.perHandle = setInterval(()=>{
+    state.perRemaining--;
+    updatePerUI();
+    if(state.perRemaining <= 0){
+      clearInterval(state.perHandle);
+      timeUp();
+    }
+  },1000);
+}
+function restartPerTimer(){ clearInterval(state.perHandle); startPerTimer(); }
+function updatePerUI(){ perTimer.textContent = `Q: ${state.perRemaining}s`; }
+
+function startFullTimer(){
+  clearInterval(state.fullHandle);
+  fullTimer.textContent = `Full: ${fmtTime(state.fullRemaining)}`;
+  state.fullHandle = setInterval(()=>{
+    state.fullRemaining--;
+    fullTimer.textContent = `Full: ${fmtTime(state.fullRemaining)}`;
+    if(state.fullRemaining <= 0){
+      clearInterval(state.fullHandle);
+      sound('timerend');
+      finishQuiz('Time over');
+    }
+  },1000);
+}
+
+/* =========================
+   Answer handling
+   ========================= */
+function answer(choice, btnEl){
+  if(state.answered) return;
+  state.answered = true;
+  clearInterval(state.perHandle);
+  const q = state.questions[state.index];
+  const correct = q.a;
+  const btns = optionsGrid.querySelectorAll('.option-btn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(i===correct) b.classList.add('correct'); if(i===choice && choice!==correct) b.classList.add('wrong'); });
+  if(choice === correct){ state.score++; liveScore.textContent = state.score; sound('correct'); } else sound('wrong');
+  btnNext.classList.remove('disabled'); btnNext.disabled = false;
+}
+
+/* timeout */
+function timeUp(){
+  if(state.answered) return;
+  state.answered = true;
+  const q = state.questions[state.index];
+  const btns = optionsGrid.querySelectorAll('.option-btn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(i===q.a) b.classList.add('correct'); });
+  sound('timerend');
+  btnNext.classList.remove('disabled'); btnNext.disabled = false;
+}
+
+/* =========================
+   Next / Finish
+   ========================= */
+btnNext.addEventListener('click', ()=>{
+  if(btnNext.classList.contains('disabled')) return;
+  state.index++;
+  if(state.index < state.questions.length){
+    showQuestion(); restartPerTimer();
+  } else finishQuiz('Completed');
+});
+
+function updateProgress(){
+  progressText.textContent = `Question ${state.index+1} / ${state.questions.length || 0}`;
+  const pct = state.questions.length ? Math.round((state.index / state.questions.length) * 100) : 0;
+  progressBar.style.width = `${pct}%`;
+}
+
+/* finish quiz */
+function finishQuiz(reason='Finished'){
+  clearInterval(state.perHandle); clearInterval(state.fullHandle);
+  questionText.textContent = `Quiz ${reason}. You scored ${state.score} out of ${state.questions.length}.`;
+  optionsGrid.innerHTML = `<div style="color:var(--muted);padding:10px">Quiz finished — you can save the result or restart.</div>`;
+  progressBar.style.width = '100%';
+  progressText.textContent = `Completed ${state.questions.length} / ${state.questions.length}`;
+  btnSave.disabled = false; btnRestart.disabled = false;
+}
+
+/* restart */
+btnRestart.addEventListener('click', ()=>{
+  if(!confirm('Restart quiz? Progress will be lost.')) return;
+  clearInterval(state.perHandle); clearInterval(state.fullHandle);
+  state.index=0; state.score=0; liveScore.textContent=0;
+  questionText.textContent = 'Choose a topic on the left and click Start to begin the quiz.'; optionsGrid.innerHTML='';
+  progressBar.style.width='0%'; progressText.textContent='Question 0 / 0';
+  perTimer.textContent='Q: --s'; fullTimer.textContent='Full: --:--';
+  btnSave.disabled = true; btnRestart.disabled = true;
+  sound('click');
+});
+
+/* save result */
+btnSave.addEventListener('click', ()=>{
+  const rec = { topic: state.topic, score: state.score, total: state.questions.length, date: (new Date()).toLocaleString(), duration: state.fullTime>0 ? `${state.fullTime} min` : 'N/A' };
+  state.history.push(rec); saveHistory(); renderHistory(); alert('Result saved locally'); sound('click');
+});
+
+/* =========================
+   Small keyboard support
+   ========================= */
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !btnNext.disabled) btnNext.click();
+});
+
+/* =========================
+   Init default selection
+   ========================= */
+(function init(){
+  const first = Object.keys(QUIZ_BANK)[0]; selectTopic(first);
+  renderHistory(); sound('click');
+})();
+
+</script>
+</body>
+</html>
